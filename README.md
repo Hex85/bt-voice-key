@@ -90,6 +90,15 @@ SayAll 的做法（Windows/macOS）     本项目 + VoCoType（Linux）
 
 ## 前置条件
 
+> **不确定自己缺哪一步？** 先跑体检，它会逐项检查并直接给出下一条该跑的命令：
+>
+> ```bash
+> bash scripts/check-env.sh
+> ```
+>
+> 从一台干净的 Ubuntu 24.04 装到能用，完整顺序（蓝牙配对 → 升级 BlueZ →
+> 装 VoCoType 与模型 → 装本项目）见 **[docs/setup-from-scratch.md](docs/setup-from-scratch.md)**。
+
 | 项 | 要求 |
 |---|---|
 | **语音输入工具** | **必需**。例如 [VoCoType-linux](https://github.com/LeonardNJU/VocoType-linux)（Fcitx5 / IBus 集成），并确认它的「按住说话」热键可用。本项目只负责把遥控器按键送到这个热键上 |
