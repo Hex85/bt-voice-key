@@ -115,11 +115,45 @@ BlueZ 版本不够时请先看 [docs/troubleshooting.md](docs/troubleshooting.md
 > 先装好语音输入工具，并确认用物理键盘按它的「按住说话」键能正常上屏；
 > 本项目只是把这颗键替换成遥控器上的语音键。
 
+### 方式 A：deb 包（推荐，适合普通用户）
+
+从 [发行版页面](https://gitee.com/hex_85/bt-voice-key/releases) 下载
+`bt-voice-key_<版本>_all.deb`，然后：
+
+```bash
+sudo apt install -y ./bt-voice-key_0.1.0_all.deb
+systemctl --user daemon-reload && systemctl --user enable --now bt-voice-key
+```
+
+卸载：`sudo apt remove bt-voice-key`。
+
+### 方式 B：从仓库安装（适合想改代码的人）
+
 ```bash
 sudo apt install -y python3-evdev
 git clone https://gitee.com/hex_85/bt-voice-key.git
 cd bt-voice-key
 ./install.sh
+```
+
+### 配套脚本
+
+| 脚本 | 作用 | 可重复执行 |
+|---|---|---|
+| `scripts/check-env.sh` | 环境体检，逐项给出状态和下一条命令 | ✅ |
+| `scripts/install-vocotype.sh` | 安装/升级 VoCoType-linux，并下载识别模型（约 1.4 GB） | ✅ 已是最新则跳过 |
+| `scripts/setup-bluez.sh` | BlueZ < 5.75 时编译新版到 `/usr/local`（保留发行版包、可回退） | ✅ 已达标则跳过 |
+| `scripts/build-deb.sh` | 构建 `dist/bt-voice-key_<版本>_all.deb` | ✅ |
+
+```bash
+GH_MIRROR=https://gh-proxy.com/ bash scripts/install-vocotype.sh   # 国内加速
+bash scripts/setup-bluez.sh                                        # 仅当版本不足才动手
+```
+
+### 自己构建 deb
+
+```bash
+bash scripts/build-deb.sh      # 产物在 dist/
 ```
 
 `install.sh` 会做三件事：写 `/etc/udev/rules.d/70-bt-voice-key.rules`（给遥控器设备与

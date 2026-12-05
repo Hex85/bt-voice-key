@@ -158,13 +158,25 @@ grep -H . /sys/class/input/input*/name | grep 小米
 
 ## 第 4 步：安装本项目
 
+两种方式，任选其一：
+
+**A. deb 包（推荐）**
+
+```bash
+# 从 https://gitee.com/hex_85/bt-voice-key/releases 下载 bt-voice-key_0.1.0_all.deb
+sudo apt install -y ./bt-voice-key_0.1.0_all.deb
+systemctl --user daemon-reload && systemctl --user enable --now bt-voice-key
+```
+
+**B. 从仓库**
+
 ```bash
 sudo apt install -y python3-evdev
 ./install.sh
 ```
 
-安装脚本做三件事：写 udev 规则（让当前用户能读遥控器、能写 `/dev/uinput`）、
-生成 systemd 用户服务、启动并设为开机自启。
+两种方式都做三件事：写 udev 规则（让当前用户能读遥控器、能写 `/dev/uinput`）、
+安装 systemd 用户服务、设为开机自启。
 
 验收：
 
