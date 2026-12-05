@@ -101,10 +101,15 @@ fi
 section "uinput 与 udev 规则"
 if [ -w /dev/uinput ]; then ok "/dev/uinput 可写"; else
   bad "/dev/uinput 不可写（无法注入按键）"
-  hint "安装本项目（./install.sh）会自动写 udev 规则；之后重新插拔/重连设备"
+  hint "安装本项目（deb 包或 ./install.sh）会写 udev 规则；之后重新插拔/重连设备"
 fi
-if [ -f /etc/udev/rules.d/70-bt-voice-key.rules ]; then ok "udev 规则已安装"; else
-  warn "未安装 /etc/udev/rules.d/70-bt-voice-key.rules"; hint "./install.sh"
+RULE_FOUND=""
+for r in /etc/udev/rules.d/70-bt-voice-key.rules /usr/lib/udev/rules.d/70-bt-voice-key.rules; do
+  [ -f "$r" ] && RULE_FOUND=$r
+done
+if [ -n "$RULE_FOUND" ]; then ok "udev 规则已安装（$RULE_FOUND）"; else
+  warn "没有 70-bt-voice-key.rules（/etc/udev/rules.d 与 /usr/lib/udev/rules.d 都没有）"
+  hint "安装 deb 包，或从仓库执行 ./install.sh"
 fi
 
 section "语音输入工具（本程序不提供识别）"
@@ -138,7 +143,8 @@ done
 if pgrep -x fcitx5 >/dev/null; then
   ok "fcitx5 正在运行"
   if pgrep -x fcitx5 >/dev/null && ! grep -qs vocotype /proc/$(pgrep -x fcitx5)/maps; then
-    warn "fcitx5 未加载 VoCoType 模块"; hint "fcitx5 -r -d（重启输入法后生效）"
+    warn "fcitx5 未加载 VoCoType 模块"
+    hint "在桌面会话的终端里执行 fcitx5 -r -d（别在 SSH/自动化里跑，否则会看不到候选词）"
   fi
 else
   warn "fcitx5 没有运行（VoCoType 的 fcitx5 版需要它）"
@@ -154,7 +160,7 @@ if systemctl --user is-active --quiet bt-voice-key 2>/dev/null; then
   fi
 else
   warn "bt-voice-key.service 未运行"
-  hint "./install.sh"
+  hint "systemctl --user enable --now bt-voice-key（deb 装完必须跑一次；没装则先装 deb 或 ./install.sh）"
 fi
 
 section "结论"

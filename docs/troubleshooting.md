@@ -137,3 +137,33 @@ sudo evtest /dev/input/eventN
 
 不要写死 `/dev/input/eventN`。本程序按设备名遍历 `evdev.list_devices()` 查找，
 设备断开后会重新扫描，因此蓝牙断连重连不需要人工干预。
+
+## 七、能出字但看不到候选词
+
+症状：拼音能打、按空格能上屏中文，但候选词窗口（以及 VoCoType 的状态条）不出现；
+`fcitx5-remote -n` 没有输出。
+
+原因：fcitx5 被从**没有图形连接的终端**重启过（SSH、cron、自动化脚本、CI 里的
+`fcitx5 -r -d`）。新进程拿不到 `WAYLAND_DISPLAY` / `DISPLAY`，输入法引擎照跑、
+按键照收，但经典界面（classicui）建不出窗口。
+
+判据：
+
+```bash
+PID=$(pgrep -x fcitx5)
+tr '\0' '\n' < /proc/$PID/environ | grep -E '^(WAYLAND_DISPLAY|DISPLAY)='   # 空 = 中招
+ps -o rss,nlwp -p $PID      # 坏掉的实例约 12MB / 1 线程；正常约 80MB / 9 线程
+journalctl --user -u fcitx5-session -n 20 | grep 'Created classicui'       # 正常会有这条
+```
+
+修复：把实例换成由 systemd 用户会话环境启动的那个。
+
+```bash
+fcitx5-remote -e && sleep 1                              # 停掉坏实例
+systemd-run --user --unit=fcitx5-session --collect /usr/bin/fcitx5
+```
+
+注意**不要**在 systemd 单元里写 `fcitx5 -d`：它会 fork 后父进程退出，systemd 判定服务
+结束，给整个 cgroup 发 SIGTERM（日志里是 `Get Signal No.: 15`），刚起来的实例立刻死。
+
+日常正确做法：在**桌面会话的终端**里用 `fcitx5 -r -d` 重启，或直接注销重登。

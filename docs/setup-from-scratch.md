@@ -23,6 +23,13 @@ cd bt-voice-key
 bash scripts/check-env.sh
 ```
 
+已经用 deb 装过本项目的话，体检脚本在 `/usr/share/doc/bt-voice-key/scripts/`，
+不用克隆仓库：
+
+```bash
+bash /usr/share/doc/bt-voice-key/scripts/check-env.sh
+```
+
 脚本会用 ✔ / ! / ✘ 标出每一项状态，并在没通过的地方直接给出下一条该跑的命令。
 后面每一步做完都可以再跑一次，直到「结论」显示**链路完整**。
 
@@ -144,6 +151,11 @@ grep -H . /sys/class/input/input*/name | grep 小米
    fcitx5 -r -d
    ```
 
+   > **`fcitx5 -r -d` 必须在桌面会话里的终端执行**（普通终端自带 `WAYLAND_DISPLAY`）。
+   > 从 SSH、cron、或任何没有图形连接的终端里执行，fcitx5 会起得来、也能出字，
+   > 但**候选词窗口再也画不出来**——症状是「能打拼音、空格出字，但看不到可选词」。
+   > 中招后的修法与判据见 [troubleshooting 第七节](troubleshooting.md)。
+
 4. 验收（用**物理键盘**）：
 
    ```bash
@@ -163,8 +175,8 @@ grep -H . /sys/class/input/input*/name | grep 小米
 **A. deb 包（推荐）**
 
 ```bash
-# 从 https://gitee.com/hex_85/bt-voice-key/releases 下载 bt-voice-key_0.1.0_all.deb
-sudo apt install -y ./bt-voice-key_0.1.0_all.deb
+# 从 https://gitee.com/hex_85/bt-voice-key/releases 下载 bt-voice-key_<版本>_all.deb
+sudo apt install -y ./bt-voice-key_<版本>_all.deb
 systemctl --user daemon-reload && systemctl --user enable --now bt-voice-key
 ```
 
@@ -175,8 +187,19 @@ sudo apt install -y python3-evdev
 ./install.sh
 ```
 
-两种方式都做三件事：写 udev 规则（让当前用户能读遥控器、能写 `/dev/uinput`）、
-安装 systemd 用户服务、设为开机自启。
+两种方式做的事一样：程序本体、udev 规则（让当前用户能读遥控器、能写 `/dev/uinput`）、
+systemd 用户服务、设为开机自启。差别只在落点：
+
+| | 程序 | udev 规则 | 用户服务 | 卸载 |
+|---|---|---|---|---|
+| A. deb | `/usr/lib/bt-voice-key/` + `bt-voice-key` 命令 | `/usr/lib/udev/rules.d/`（包管理） | `/usr/lib/systemd/user/`（已全局 enable） | `sudo apt remove bt-voice-key` |
+| B. 仓库 | 仓库目录 + `./bridge.py` | `/etc/udev/rules.d/` | `~/.config/systemd/user/` | `./uninstall.sh` |
+
+**别混用**：先 B 再 A（或反过来）会留下两套规则和两份 unit，`apt remove` 之后仍然在跑。
+换方式前先 `./uninstall.sh`。
+
+`systemctl --user enable --now bt-voice-key` 只需要在**当前会话**跑一次让服务立刻起来
+（deb 的 postinst 已经做了全局 enable，root 无法替你启动用户级实例）。
 
 验收：
 
@@ -184,7 +207,8 @@ sudo apt install -y python3-evdev
 systemctl --user is-active bt-voice-key                       # active
 journalctl --user -u bt-voice-key -n 10 | grep 已独占设备
 grep -H . /sys/class/input/*/name | grep 'bt-voice-key'       # 虚拟键盘存在
-/usr/bin/python3 tests/selftest.py                            # 5 项断言全 PASS
+/usr/bin/python3 tests/selftest.py                            # 仅仓库方式；5 项断言全 PASS
+bt-voice-key --list                                           # 仅 deb 方式；能看到遥控器
 ```
 
 ---
@@ -204,7 +228,7 @@ grep -H . /sys/class/input/*/name | grep 'bt-voice-key'       # 虚拟键盘存�
 - [ ] `/sys/class/input` 里能看到「小米蓝牙语音遥控器」
 - [ ] VoCoType 已安装，模型 `missing: 0`
 - [ ] 物理键盘按 `F9` 能出字
-- [ ] `./install.sh` 跑完，服务 active
+- [ ] 本项目已安装（deb 包或 `./install.sh`），服务 active
 - [ ] 遥控器语音键能出字
 
 ---
@@ -219,5 +243,6 @@ grep -H . /sys/class/input/*/name | grep 'bt-voice-key'       # 虚拟键盘存�
 | 说完正确上屏，几秒后又冒出别的内容 | 该吞掉按键自动重复 | 本项目已处理；自研桥接要注意 |
 | 按住遥控器时浏览器被刷新 | 没有独占设备 | 确认服务日志里有「已独占设备」 |
 | 有字但全是乱的/识别不准 | 麦克风选错或环境噪声 | VoCoType 设置中心 → 麦克风 |
+| 能打拼音、空格出字，但看不到候选词 | fcitx5 在无图形连接的终端里被重启 | troubleshooting 第七节 |
 
 更细的排查见 [troubleshooting.md](troubleshooting.md)。

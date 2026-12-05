@@ -93,7 +93,8 @@ SayAll 的做法（Windows/macOS）     本项目 + VoCoType（Linux）
 > **不确定自己缺哪一步？** 先跑体检，它会逐项检查并直接给出下一条该跑的命令：
 >
 > ```bash
-> bash scripts/check-env.sh
+> bash scripts/check-env.sh                              # 从仓库跑
+> bash /usr/share/doc/bt-voice-key/scripts/check-env.sh  # 用 deb 装的
 > ```
 >
 > 从一台干净的 Ubuntu 24.04 装到能用，完整顺序（蓝牙配对 → 升级 BlueZ →
@@ -121,11 +122,22 @@ BlueZ 版本不够时请先看 [docs/troubleshooting.md](docs/troubleshooting.md
 `bt-voice-key_<版本>_all.deb`，然后：
 
 ```bash
-sudo apt install -y ./bt-voice-key_0.1.0_all.deb
+sudo apt install -y ./bt-voice-key_<版本>_all.deb
 systemctl --user daemon-reload && systemctl --user enable --now bt-voice-key
 ```
 
-卸载：`sudo apt remove bt-voice-key`。
+deb 包负责的部分：程序（`/usr/lib/bt-voice-key/bridge.py` + `bt-voice-key` 命令）、
+udev 规则（装在 `/usr/lib/udev/rules.d/`，postinst 自动 reload）、systemd **用户**服务，
+并已对所有用户 `enable`（下次登录自动运行）。
+
+安装后那第二条命令只是**让当前这个会话立刻启动**——`systemctl --user` 必须由你自己执行，
+root 的安装脚本无法替你启动用户级实例。所以它只需要跑一次，不是每次开机都要跑。
+
+> **两种安装方式别混用**：先跑过 `./install.sh` 再装 deb（或反过来）会留下两份规则
+> （`/etc/udev/rules.d/` 与 `/usr/lib/udev/rules.d/`）和用户级 unit 覆盖
+> `/usr/lib` 里的包内 unit，之后 `apt remove` 也删不干净。换方式前先跑一次 `./uninstall.sh`。
+
+卸载：`sudo apt remove bt-voice-key`（会一并停用服务、reload udev）。
 
 ### 方式 B：从仓库安装（适合想改代码的人）
 
@@ -168,7 +180,9 @@ bash scripts/build-deb.sh      # 产物在 dist/
 ## 验证安装
 
 ```bash
-./bridge.py --list                                  # 应看到「小米蓝牙语音遥控器」，并显示 keys 数量
+bt-voice-key --list                                 # deb 安装（等价于 ./bridge.py --list）
+./bridge.py --list                                  # 仓库安装
+# 应看到「小米蓝牙语音遥控器」，并显示 keys 数量
 journalctl --user -u bt-voice-key -n 20            # 应看到「已独占设备，开始转发 KEY_F5 -> KEY_F9」
 grep -H . /sys/class/input/*/name | grep -i 'virtual keyboard'   # 虚拟键盘已创建
 ```
@@ -177,16 +191,32 @@ grep -H . /sys/class/input/*/name | grep -i 'virtual keyboard'   # 虚拟键盘�
 
 默认值：设备名 `小米蓝牙语音遥控器`、源键 `KEY_F5`、目标键 `KEY_F9`。
 
-改法一：编辑 `~/.config/systemd/user/bt-voice-key.service` 里的 `Environment=` 三行，然后
+改法一（deb 与仓库安装通用）：用 systemd drop-in 覆盖，不去改单元文件本身，
+升级/重装后不会丢：
 
 ```bash
-systemctl --user daemon-reload && systemctl --user restart bt-voice-key
+systemctl --user edit bt-voice-key          # 打开编辑器，填入下面三行
 ```
 
-改法二：不用服务，手动测试
+```ini
+[Service]
+Environment="BT_REMOTE_DEVICE=小米蓝牙语音遥控器"
+Environment="BT_REMOTE_SRC_KEY=KEY_F5"
+Environment="BT_REMOTE_DST_KEY=KEY_PAUSE"
+```
+
+保存后再 `systemctl --user restart bt-voice-key`。想撤销就删掉
+`~/.config/systemd/user/bt-voice-key.service.d/` 整个目录。
+
+> 从仓库 `./install.sh` 装的用户也可以直接改 `~/.config/systemd/user/bt-voice-key.service`
+> 里的三行 `Environment=`；但 deb 装的单元在 `/usr/lib/systemd/user/`（包管理的，别手改），
+> 只能用上面的 drop-in。
+
+改法二：不用服务，手动跑一次看现象
 
 ```bash
-./bridge.py --device-name "小米蓝牙语音遥控器" --src-key KEY_F5 --dst-key KEY_PAUSE -v
+bt-voice-key --device-name "小米蓝牙语音遥控器" --src-key KEY_F5 --dst-key KEY_PAUSE -v   # deb
+./bridge.py --device-name "小米蓝牙语音遥控器" --src-key KEY_F5 --dst-key KEY_PAUSE -v    # 仓库
 ```
 
 `-v` 会把每个按键事件打到终端，方便确认键码。
@@ -203,6 +233,8 @@ VoCoType 的「按住说话」默认是 `F9`（`~/.config/fcitx5/conf/vocotype.c
 VoCoType 自身需要先装好并下载模型（否则录音软件都不存在），安装步骤见它的官方 README。
 
 ## 自测（不需要真遥控器）
+
+自测脚本在仓库里（deb 包不含 `tests/`，装包用户跳过这一节）：
 
 ```bash
 sudo apt install -y python3-evdev
