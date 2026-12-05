@@ -1,5 +1,9 @@
 # bt-voice-key
 
+[![Gitee star](https://gitee.com/hex_85/bt-voice-key/badge/star.svg?theme=white)](https://gitee.com/hex_85/bt-voice-key/stargazers)
+![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
+![Platform: Linux](https://img.shields.io/badge/Platform-Linux-lightgrey.svg)
+
 Turn your TV remote's voice button into a push-to-talk key on Linux.
 
 蓝牙遥控器语音键 → 按住说话键。是 [VoCoType-linux](https://github.com/LeonardNJU/VocoType-linux)
@@ -104,7 +108,7 @@ BlueZ 版本不够时请先看 [docs/troubleshooting.md](docs/troubleshooting.md
 
 ```bash
 sudo apt install -y python3-evdev
-git clone <this-repo> bt-voice-key
+git clone https://gitee.com/hex_85/bt-voice-key.git
 cd bt-voice-key
 ./install.sh
 ```
