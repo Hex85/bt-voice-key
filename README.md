@@ -1,10 +1,22 @@
 # bt-remote-ptt
 
-把**小米蓝牙语音遥控器（小米遥控器 2）**的语音键变成 Linux 桌面上的「按住说话」键，
-配合任意把单个按键当作按住说话（push-to-talk）热键的语音输入工具使用
-（例如 [VoCoType](https://github.com/LeonardNJU/VocoType-linux)）。
+**本工具只做一件事：按键映射。** 它不录音、不做语音识别、不产生任何文字。
+
+它把**小米蓝牙语音遥控器（小米遥控器 2）**的语音键映射成桌面上的「按住说话」
+热键，然后交给**已有的语音输入软件**去完成录音与识别。本项目唯一验证过的搭配是
+[VoCoType-linux](https://github.com/LeonardNJU/VocoType-linux)（本地 FunASR 识别），
+但任何「按住某个键说话」的输入法/工具都能接。
 
 按住遥控器语音键说话 → 松开上屏 → 按遥控器 OK 发送。方向键、OK、返回、Home、音量键照常可用。
+
+## 它不做什么
+
+| 不是 | 说明 |
+|---|---|
+| 不是语音识别软件 | 识别由 VoCoType 等工具完成；不装那些工具，本项目按了也不会有任何文字 |
+| 不做录音 | 音频由输入法自己的录音进程采集 |
+| 不做通用按键重映射 | 只处理一个设备的一个键（可配置），其余按键原样透传 |
+| 不修改输入法 | 输入法不知道遥控器的存在，它只看到一次普通的按键 |
 
 ## 为什么需要它
 
@@ -36,6 +48,7 @@
 
 | 项 | 要求 |
 |---|---|
+| **语音输入工具** | **必需**。例如 [VoCoType-linux](https://github.com/LeonardNJU/VocoType-linux)（Fcitx5 / IBus 集成），并确认它的「按住说话」热键可用。本项目只负责把遥控器按键送到这个热键上 |
 | 系统 | Linux + systemd（在 Ubuntu 24.04 / Wayland 实测） |
 | Python | 3.x + `python3-evdev` |
 | BlueZ | **≥ 5.75**。Ubuntu 24.04 自带 5.72，无法解析该遥控器的 HID 描述符，设备根本不会出现在 `/sys/class/input` 里 |
@@ -45,6 +58,9 @@ BlueZ 版本不够时请先看 [docs/troubleshooting.md](docs/troubleshooting.md
 里面有从源码编译新版 BlueZ 并保留发行版包的完整步骤。
 
 ## 安装
+
+> 先装好语音输入工具，并确认用物理键盘按它的「按住说话」键能正常上屏；
+> 本项目只是把这颗键替换成遥控器上的语音键。
 
 ```bash
 sudo apt install -y python3-evdev
@@ -87,6 +103,17 @@ systemctl --user daemon-reload && systemctl --user restart bt-remote-ptt
 ```
 
 `-v` 会把每个按键事件打到终端，方便确认键码。
+
+## 与 VoCoType 配合
+
+VoCoType 的「按住说话」默认是 `F9`（`~/.config/fcitx5/conf/vocotype.conf` 里的 `PTTKey`）。
+两边对上即可：
+
+- VoCoType 用默认 `F9`，本项目用默认 `KEY_F9` → 开箱即用；
+- 若把 VoCoType 改成别的键，本项目加 `--dst-key KEY_XXX`（或改 `Environment=`）跟着改；
+- 反过来，想用别的键触发，也可以只改本项目、不动 VoCoType。
+
+VoCoType 自身需要先装好并下载模型（否则录音软件都不存在），安装步骤见它的官方 README。
 
 ## 自测（不需要真遥控器）
 
