@@ -127,7 +127,8 @@ chmod 644 "$STAGE/DEBIAN/md5sums"
 mkdir -p "$OUT"
 PKG="$OUT/bt-voice-key_${VER}_all.deb"
 dpkg-deb --build --root-owner-group "$STAGE" "$PKG" >/dev/null
-sha256sum "$PKG" >"$PKG.sha256"
+# 校验和里只写文件名，别让下载者看到构建机器的绝对路径
+( cd "$OUT" && sha256sum "bt-voice-key_${VER}_all.deb" >"bt-voice-key_${VER}_all.deb.sha256" )
 
 echo "构建完成:"
 ls -lh "$PKG" "$PKG.sha256" | sed 's/^/  /'
