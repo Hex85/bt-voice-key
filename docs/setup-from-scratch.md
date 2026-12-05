@@ -71,7 +71,7 @@ bash scripts/check-env.sh | grep -A2 BlueZ
 
 升级方式：**从源码编译到 `/usr/local`，发行版包原样保留**，随时可回退。
 完整命令（以 5.88 为例，按需换版本号）见
-[troubleshooting 第一节](troubleshooting.md#解决编译新版-bluez装到-usrlocal不动发行版包)。
+[troubleshooting 第一节](troubleshooting.md) 的「解决：编译新版 BlueZ」小节。
 
 摘要：
 
@@ -102,7 +102,7 @@ grep -H . /sys/class/input/input*/name | grep 小米
 
 > 如果换完 daemon 后日志里出现 `read_pnpid_cb() Error reading PNP_ID value`，
 > 说明旧绑定密钥已失效，需要删除配对重新配对一次——见
-> [troubleshooting 第一节末尾](troubleshooting.md#切了-daemon-之后仍然不生成设备)。
+> [troubleshooting 第一节](troubleshooting.md) 末尾的「切了 daemon 之后仍然不生成设备」。
 
 回退：删掉 `/etc/systemd/system/bluetooth.service.d/override.conf`，
 再 `sudo systemctl daemon-reload && sudo systemctl restart bluetooth`。
