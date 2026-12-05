@@ -1,0 +1,127 @@
+# bt-remote-ptt
+
+把**小米蓝牙语音遥控器（小米遥控器 2）**的语音键变成 Linux 桌面上的「按住说话」键，
+配合任意把单个按键当作按住说话（push-to-talk）热键的语音输入工具使用
+（例如 [VoCoType](https://github.com/LeonardNJU/VocoType-linux)）。
+
+按住遥控器语音键说话 → 松开上屏 → 按遥控器 OK 发送。方向键、OK、返回、Home、音量键照常可用。
+
+## 为什么需要它
+
+遥控器的语音键上报的是 `KEY_F5`。而桌面热键系统（输入法插件、快捷键守护进程）
+**只匹配按了哪个键，不区分是哪个设备按的**——直接把语音输入的热键设成 F5，
+你物理键盘的 F5（浏览器刷新）也会触发录音。
+
+这个小程序的做法是：
+
+```
+遥控器 (/dev/input/eventN)
+      │  独占（EVIOCGRAB），其他程序收不到它的按键
+      ▼
+   桥接进程
+      │  语音键 KEY_F5 → 改写为 KEY_F9
+      │  其余按键原样透传
+      ▼
+虚拟键盘 (/dev/uinput)
+      │
+      ▼
+输入法/桌面收到一次普通的 F9 按下与松开
+```
+
+- 语音输入软件只知道「有人按住了 F9」，不需要任何改造；
+- 物理键盘的 F5/F9 行为完全不变；
+- 遥控器的其他键仍然能用（透传到虚拟键盘）。
+
+## 前置条件
+
+| 项 | 要求 |
+|---|---|
+| 系统 | Linux + systemd（在 Ubuntu 24.04 / Wayland 实测） |
+| Python | 3.x + `python3-evdev` |
+| BlueZ | **≥ 5.75**。Ubuntu 24.04 自带 5.72，无法解析该遥控器的 HID 描述符，设备根本不会出现在 `/sys/class/input` 里 |
+| 遥控器 | 已在系统里完成蓝牙配对（`bluetoothctl info <MAC>` 显示 `Paired: yes`） |
+
+BlueZ 版本不够时请先看 [docs/troubleshooting.md](docs/troubleshooting.md#一设备显示已连接但系统里没有输入设备)，
+里面有从源码编译新版 BlueZ 并保留发行版包的完整步骤。
+
+## 安装
+
+```bash
+sudo apt install -y python3-evdev
+git clone <this-repo> bt-remote-ptt
+cd bt-remote-ptt
+./install.sh
+```
+
+`install.sh` 会做三件事：写 `/etc/udev/rules.d/70-bt-remote-ptt.rules`（给遥控器设备与
+`/dev/uinput` 加 `uaccess`，免 root）、生成 systemd 用户服务、启用并启动它。
+
+## 使用
+
+1. 按住遥控器**语音键**说一句话，松开。
+2. 文字由语音输入工具上屏。
+3. 按遥控器 **OK** = 回车，发送消息。
+
+## 验证安装
+
+```bash
+./bridge.py --list                                  # 应看到「小米蓝牙语音遥控器」，并显示 keys 数量
+journalctl --user -u bt-remote-ptt -n 20            # 应看到「已独占设备，开始转发 KEY_F5 -> KEY_F9」
+grep -H . /sys/class/input/*/name | grep -i 'virtual keyboard'   # 虚拟键盘已创建
+```
+
+## 配置
+
+默认值：设备名 `小米蓝牙语音遥控器`、源键 `KEY_F5`、目标键 `KEY_F9`。
+
+改法一：编辑 `~/.config/systemd/user/bt-remote-ptt.service` 里的 `Environment=` 三行，然后
+
+```bash
+systemctl --user daemon-reload && systemctl --user restart bt-remote-ptt
+```
+
+改法二：不用服务，手动测试
+
+```bash
+./bridge.py --device-name "小米蓝牙语音遥控器" --src-key KEY_F5 --dst-key KEY_PAUSE -v
+```
+
+`-v` 会把每个按键事件打到终端，方便确认键码。
+
+## 自测（不需要真遥控器）
+
+```bash
+sudo apt install -y python3-evdev
+/usr/bin/python3 tests/selftest.py
+```
+
+它会造一个假的同名设备，验证四条断言：能独占设备、语音键被改写成目标键、
+自动重复被丢弃、其他键正常透传。目标键用 `KEY_PAUSE`，不会触发语音输入。
+
+## 已验证的硬件
+
+小米蓝牙语音遥控器（小米遥控器 2），键位如下：
+
+| 遥控器按键 | 上报键码 | 本程序的行为 |
+|---|---|---|
+| 语音键 | `KEY_F5` | 改写成 `KEY_F9`（可配置） |
+| 方向键 | `KEY_UP` / `DOWN` / `LEFT` / `RIGHT` | 原样透传 |
+| OK | `KEY_ENTER` | 原样透传（等于回车） |
+| 返回 | `KEY_BACK` | 原样透传 |
+| Home | `KEY_HOME` | 原样透传 |
+| 音量 ± | `KEY_VOLUMEUP` / `KEY_VOLUMEDOWN` | 原样透传 |
+
+## 已知限制
+
+- 只在上面这一款遥控器上验证过。其他遥控器需要自己 `./bridge.py --list` 查名字、
+  用 `evtest` 查键码，再改 `--device-name` / `--src-key`。
+- 依赖较新的 BlueZ（见前置条件）。
+- 桥接进程独占遥控器设备；进程异常退出时按键会自动恢复（内核在进程退出时释放 grab）。
+
+## 排错
+
+见 [docs/troubleshooting.md](docs/troubleshooting.md)。
+
+## License
+
+MIT
