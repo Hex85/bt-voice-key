@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# bt-remote-ptt 卸载脚本
+# bt-voice-key 卸载脚本
 set -euo pipefail
 
-RULE=/etc/udev/rules.d/70-bt-remote-ptt.rules
-UNIT="$HOME/.config/systemd/user/bt-remote-ptt.service"
+RULE=/etc/udev/rules.d/70-bt-voice-key.rules
+UNIT="$HOME/.config/systemd/user/bt-voice-key.service"
 
 echo "==> 停止并禁用服务"
-systemctl --user disable --now bt-remote-ptt.service 2>/dev/null || true
+systemctl --user disable --now bt-voice-key.service 2>/dev/null || true
 rm -f "$UNIT"
 systemctl --user daemon-reload
 

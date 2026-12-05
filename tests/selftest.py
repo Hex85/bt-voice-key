@@ -18,7 +18,7 @@ import evdev
 from evdev import UInput, ecodes
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FAKE_NAME = "bt-remote-ptt selftest source"
+FAKE_NAME = "bt-voice-key selftest source"
 SRC, DST, OTHER = ecodes.KEY_F5, ecodes.KEY_PAUSE, ecodes.KEY_ENTER
 
 

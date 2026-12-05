@@ -108,8 +108,8 @@ done
 ## 四、服务起不来 / 一直显示「等待设备」
 
 ```bash
-systemctl --user status bt-remote-ptt
-journalctl --user -u bt-remote-ptt -n 50
+systemctl --user status bt-voice-key
+journalctl --user -u bt-voice-key -n 50
 ```
 
 - `ModuleNotFoundError: No module named 'evdev'` → `sudo apt install -y python3-evdev`

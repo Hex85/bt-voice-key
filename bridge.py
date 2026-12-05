@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""bt-remote-ptt — 把 BLE 遥控器的语音键变成「按住说话」键。
+"""bt-voice-key — 把 BLE 遥控器的语音键变成「按住说话」键。
 
 在小米蓝牙语音遥控器（小米遥控器 2）上验证：语音键上报 KEY_F5，
 本程序独占该设备并把语音键改写成 KEY_F9（常见输入法的按住说话键），
@@ -26,7 +26,7 @@ import time
 import evdev
 from evdev import UInput, ecodes
 
-LOG = logging.getLogger("bt-remote-ptt")
+LOG = logging.getLogger("bt-voice-key")
 
 DEFAULT_DEVICE = "小米蓝牙语音遥控器"
 DEFAULT_SRC_KEY = "KEY_F5"     # 小米遥控器 2 的语音键
@@ -36,7 +36,7 @@ ENV_DEVICE = "BT_REMOTE_DEVICE"
 ENV_SRC_KEY = "BT_REMOTE_SRC_KEY"
 ENV_DST_KEY = "BT_REMOTE_DST_KEY"
 
-VIRTUAL_NAME = "bt-remote-ptt virtual keyboard"
+VIRTUAL_NAME = "bt-voice-key virtual keyboard"
 RESCAN_INTERVAL = 2.0
 KEY_REPEAT = 2                 # EV_KEY value: 0=up 1=down 2=autorepeat
 

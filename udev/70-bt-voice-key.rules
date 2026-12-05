@@ -1,5 +1,5 @@
-# bt-remote-ptt: 允许当前登录会话读取遥控器设备并写入 uinput
+# bt-voice-key: 允许当前登录会话读取遥控器设备并写入 uinput
 SUBSYSTEM=="input", KERNEL=="event*", ATTRS{name}=="小米蓝牙语音遥控器", TAG+="uaccess"
 KERNEL=="uinput", SUBSYSTEM=="misc", TAG+="uaccess"
 # 本程序自己创建的虚拟键盘与自测设备，方便调试
-SUBSYSTEM=="input", KERNEL=="event*", ATTRS{name}=="bt-remote-ptt*", TAG+="uaccess"
+SUBSYSTEM=="input", KERNEL=="event*", ATTRS{name}=="bt-voice-key*", TAG+="uaccess"

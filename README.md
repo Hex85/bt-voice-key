@@ -1,4 +1,9 @@
-# bt-remote-ptt
+# bt-voice-key
+
+Turn your TV remote's voice button into a push-to-talk key on Linux.
+
+蓝牙遥控器语音键 → 按住说话键。是 [VoCoType-linux](https://github.com/LeonardNJU/VocoType-linux)
+这类语音输入工具的**配套工具**：它不产生文字，只负责把遥控器那颗键送到输入法的热键上。
 
 **本工具只做一件事：按键映射。** 它不录音、不做语音识别、不产生任何文字。
 
@@ -42,6 +47,8 @@ SayAll 的做法（Windows/macOS）     本项目 + VoCoType（Linux）
 相比做一个通用按键映射框架，把这只遥控器做到开箱可用更实际。
 
 本项目仅借鉴上述项目的思路，未复用其代码（SayAll 为 GPL-3.0，本项目为 MIT）。
+
+本项目是**社区配套工具，非 VoCoType-linux 官方项目**，与该项目作者无关。
 
 ## 为什么需要它
 
@@ -89,12 +96,12 @@ BlueZ 版本不够时请先看 [docs/troubleshooting.md](docs/troubleshooting.md
 
 ```bash
 sudo apt install -y python3-evdev
-git clone <this-repo> bt-remote-ptt
-cd bt-remote-ptt
+git clone <this-repo> bt-voice-key
+cd bt-voice-key
 ./install.sh
 ```
 
-`install.sh` 会做三件事：写 `/etc/udev/rules.d/70-bt-remote-ptt.rules`（给遥控器设备与
+`install.sh` 会做三件事：写 `/etc/udev/rules.d/70-bt-voice-key.rules`（给遥控器设备与
 `/dev/uinput` 加 `uaccess`，免 root）、生成 systemd 用户服务、启用并启动它。
 
 ## 使用
@@ -107,7 +114,7 @@ cd bt-remote-ptt
 
 ```bash
 ./bridge.py --list                                  # 应看到「小米蓝牙语音遥控器」，并显示 keys 数量
-journalctl --user -u bt-remote-ptt -n 20            # 应看到「已独占设备，开始转发 KEY_F5 -> KEY_F9」
+journalctl --user -u bt-voice-key -n 20            # 应看到「已独占设备，开始转发 KEY_F5 -> KEY_F9」
 grep -H . /sys/class/input/*/name | grep -i 'virtual keyboard'   # 虚拟键盘已创建
 ```
 
@@ -115,10 +122,10 @@ grep -H . /sys/class/input/*/name | grep -i 'virtual keyboard'   # 虚拟键盘�
 
 默认值：设备名 `小米蓝牙语音遥控器`、源键 `KEY_F5`、目标键 `KEY_F9`。
 
-改法一：编辑 `~/.config/systemd/user/bt-remote-ptt.service` 里的 `Environment=` 三行，然后
+改法一：编辑 `~/.config/systemd/user/bt-voice-key.service` 里的 `Environment=` 三行，然后
 
 ```bash
-systemctl --user daemon-reload && systemctl --user restart bt-remote-ptt
+systemctl --user daemon-reload && systemctl --user restart bt-voice-key
 ```
 
 改法二：不用服务，手动测试
