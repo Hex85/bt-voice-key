@@ -8,9 +8,17 @@ Turn your TV remote's voice button into a push-to-talk key on Linux.
 **本工具只做一件事：按键映射。** 它不录音、不做语音识别、不产生任何文字。
 
 它把**小米蓝牙语音遥控器（小米遥控器 2）**的语音键映射成桌面上的「按住说话」
-热键，然后交给**已有的语音输入软件**去完成录音与识别。本项目唯一验证过的搭配是
-[VoCoType-linux](https://github.com/LeonardNJU/VocoType-linux)（本地 FunASR 识别），
-但任何「按住某个键说话」的输入法/工具都能接。
+热键，然后交给**已有的语音输入软件**去完成录音与识别。
+
+**目前只实测过 [VoCoType-linux](https://github.com/LeonardNJU/VocoType-linux)**
+（Fcitx5 + Wayland，本地 FunASR 识别）。原理上本项目不绑定具体工具：只要目标工具满足下面
+三条，就可以用 `--dst-key` 接上；不满足就接不了。
+
+1. 热键是**单个按键**（不支持 `Ctrl+Shift+X` 这类组合键）；
+2. 语义是**按住不放**说话（不是按一下开始、再按一下停止）；
+3. 能在**系统级全局**抓到这个键（GNOME Wayland 下的输入法插件通常可以，依赖 X11 grab 的独立程序不行）。
+
+其他输入法/工具尚未实测。
 
 按住遥控器语音键说话 → 松开上屏 → 按遥控器 OK 发送。方向键、OK、返回、Home、音量键照常可用。
 
@@ -174,6 +182,8 @@ sudo apt install -y python3-evdev
 
 - 只在上面这一款遥控器上验证过。其他遥控器需要自己 `./bridge.py --list` 查名字、
   用 `evtest` 查键码，再改 `--device-name` / `--src-key`。
+- 语音输入工具方面只实测过 VoCoType-linux（Fcitx5 + Wayland），其他工具未验证。
+- 目标键只支持**单个按键**。目标工具若用组合键热键（`Ctrl+Shift+X` 这类），当前版本接不了。
 - 依赖较新的 BlueZ（见前置条件）。
 - 桥接进程独占遥控器设备；进程异常退出时按键会自动恢复（内核在进程退出时释放 grab）。
 
