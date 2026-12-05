@@ -178,8 +178,9 @@ grep -H . /sys/class/input/input*/name | grep 小米
 **A. deb 包（推荐）**
 
 ```bash
-# 从 https://gitee.com/hex_85/bt-voice-key/releases 下载 bt-voice-key_<版本>_all.deb
-# （deb 附件只在 Gitee 发布；GitHub 仅托管代码）
+# 下载 bt-voice-key_<版本>_all.deb（两个平台都有）：
+#   https://gitee.com/hex_85/bt-voice-key/releases
+#   https://github.com/Hex85/bt-voice-key/releases
 sudo apt install -y ./bt-voice-key_<版本>_all.deb
 systemctl --user daemon-reload && systemctl --user enable --now bt-voice-key
 ```

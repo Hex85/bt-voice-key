@@ -1,5 +1,6 @@
 # bt-voice-key
 
+[![GitHub release](https://img.shields.io/github/v/release/Hex85/bt-voice-key)](https://github.com/Hex85/bt-voice-key/releases)
 [![GitHub stars](https://img.shields.io/github/stars/Hex85/bt-voice-key?style=flat)](https://github.com/Hex85/bt-voice-key/stargazers)
 [![Gitee star](https://gitee.com/hex_85/bt-voice-key/badge/star.svg?theme=white)](https://gitee.com/hex_85/bt-voice-key/stargazers)
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
@@ -119,8 +120,9 @@ BlueZ 版本不够时请先看 [docs/troubleshooting.md](docs/troubleshooting.md
 
 ### 方式 A：deb 包（推荐，适合普通用户）
 
-从 [Gitee 发行版页面](https://gitee.com/hex_85/bt-voice-key/releases) 下载
-`bt-voice-key_<版本>_all.deb`（deb 附件只在 Gitee 发布，GitHub 仅托管代码），然后：
+从发行版页面下载 `bt-voice-key_<版本>_all.deb`，国内用
+[Gitee Releases](https://gitee.com/hex_85/bt-voice-key/releases)、海外用
+[GitHub Releases](https://github.com/Hex85/bt-voice-key/releases)，然后：
 
 ```bash
 sudo apt install -y ./bt-voice-key_<版本>_all.deb
