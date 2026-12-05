@@ -1,5 +1,6 @@
 # bt-voice-key
 
+[![GitHub stars](https://img.shields.io/github/stars/Hex85/bt-voice-key?style=flat)](https://github.com/Hex85/bt-voice-key/stargazers)
 [![Gitee star](https://gitee.com/hex_85/bt-voice-key/badge/star.svg?theme=white)](https://gitee.com/hex_85/bt-voice-key/stargazers)
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
 ![Platform: Linux](https://img.shields.io/badge/Platform-Linux-lightgrey.svg)
@@ -118,8 +119,8 @@ BlueZ 版本不够时请先看 [docs/troubleshooting.md](docs/troubleshooting.md
 
 ### 方式 A：deb 包（推荐，适合普通用户）
 
-从 [发行版页面](https://gitee.com/hex_85/bt-voice-key/releases) 下载
-`bt-voice-key_<版本>_all.deb`，然后：
+从 [Gitee 发行版页面](https://gitee.com/hex_85/bt-voice-key/releases) 下载
+`bt-voice-key_<版本>_all.deb`（deb 附件只在 Gitee 发布，GitHub 仅托管代码），然后：
 
 ```bash
 sudo apt install -y ./bt-voice-key_<版本>_all.deb
@@ -143,7 +144,11 @@ root 的安装脚本无法替你启动用户级实例。所以它只需要跑一
 
 ```bash
 sudo apt install -y python3-evdev
+
+# 国内用 Gitee，海外用 GitHub，二选一
 git clone https://gitee.com/hex_85/bt-voice-key.git
+# git clone https://github.com/Hex85/bt-voice-key.git
+
 cd bt-voice-key
 ./install.sh
 ```

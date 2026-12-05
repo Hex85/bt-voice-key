@@ -18,7 +18,10 @@
 ## 第 0 步：体检（先做这个）
 
 ```bash
+# 国内用 Gitee，海外用 GitHub，二选一
 git clone https://gitee.com/hex_85/bt-voice-key.git
+# git clone https://github.com/Hex85/bt-voice-key.git
+
 cd bt-voice-key
 bash scripts/check-env.sh
 ```
@@ -176,6 +179,7 @@ grep -H . /sys/class/input/input*/name | grep 小米
 
 ```bash
 # 从 https://gitee.com/hex_85/bt-voice-key/releases 下载 bt-voice-key_<版本>_all.deb
+# （deb 附件只在 Gitee 发布；GitHub 仅托管代码）
 sudo apt install -y ./bt-voice-key_<版本>_all.deb
 systemctl --user daemon-reload && systemctl --user enable --now bt-voice-key
 ```
